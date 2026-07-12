@@ -1,10 +1,14 @@
-# Predictive Transaction Intelligence for BFSI
+# Predictive Transaction Intelligence for BFSI (FraudGuard)
 
 A production-ready fraud detection system combining RandomForest machine learning with a modern React dashboard for real-time transaction monitoring and risk assessment.
 
+**Infosys Springboard Internship Project (Sept–Dec 2025)** — Engineered as a Proof of Concept (POC) for real-time fraud detection in BFSI domain. Optimized inference latency <100ms using ONNX Runtime; built scalable microservices and full-stack dashboard.
+
+**Live Demo**: https://v0-bfsi-transaction-intelligence.vercel.app
+
 ## System Architecture
 
-\`\`\`
+```
 ┌─────────────────────────────────────────────────────────┐
 │         React Dashboard (Next.js)                       │
 │         • Real-time fraud predictions                   │
@@ -31,10 +35,10 @@ A production-ready fraud detection system combining RandomForest machine learnin
                   ▼
 ┌─────────────────────────────────────────────────────────┐
 │         Transaction Dataset                            │
-│         • 1000+ Uzbek banking transactions              │
+│         • 1000+ banking transactions                    │
 │         • Labeled fraud/legitimate data                 │
 └─────────────────────────────────────────────────────────┘
-\`\`\`
+```
 
 ## Key Features
 
@@ -76,12 +80,12 @@ A production-ready fraud detection system combining RandomForest machine learnin
 - Model information display
 
 ### API Endpoints
-\`\`\`
+```
 GET  /api/health              - Server health check
 GET  /api/model-metrics       - Model performance metrics
 POST /api/predict             - Single transaction prediction
 POST /api/predict-batch       - Batch predictions (50+ transactions)
-\`\`\`
+```
 
 ## Quick Start
 
@@ -93,27 +97,27 @@ POST /api/predict-batch       - Batch predictions (50+ transactions)
 ### 1. Backend Setup
 
 **Install dependencies:**
-\`\`\`bash
+```bash
 pip install fastapi uvicorn pydantic python-multipart
-\`\`\`
+```
 
 **Place your dataset:**
-\`\`\`bash
+```bash
 # Copy your CSV to:
 public/data/transactions.csv
-\`\`\`
+```
 
 **Train the RandomForest model:**
-\`\`\`bash
+```bash
 python scripts/train_randomforest_model.py
-\`\`\`
+```
 
 Output: `public/model_info.json` with metrics and predictions
 
 **Start FastAPI server:**
-\`\`\`bash
+```bash
 python scripts/fastapi_server.py
-\`\`\`
+```
 
 Server: `http://localhost:8000`
 
@@ -122,25 +126,25 @@ Health check: `curl http://localhost:8000/api/health`
 ### 2. Frontend Setup
 
 **Install dependencies:**
-\`\`\`bash
+```bash
 npm install
-\`\`\`
+```
 
 **Start dev server:**
-\`\`\`bash
+```bash
 npm run dev
-\`\`\`
+```
 
 Frontend: `http://localhost:3000`
 
 **View the dashboard:**
-\`\`\`
+```
 http://localhost:3000/fraud-detection
-\`\`\`
+```
 
 ## Project Structure
 
-\`\`\`
+```
 ├── scripts/
 │   ├── train_randomforest_model.py    # ML training pipeline
 │   └── fastapi_server.py               # API backend server
@@ -173,12 +177,12 @@ http://localhost:3000/fraud-detection
 │   └── model_info.json                # Generated model metrics
 │
 └── DEPLOYMENT_GUIDE.md                # Detailed setup guide
-\`\`\`
+```
 
 ## Usage Examples
 
 ### Single Prediction
-\`\`\`bash
+```bash
 curl -X POST http://localhost:8000/api/predict \
   -H "Content-Type: application/json" \
   -d '{
@@ -191,10 +195,10 @@ curl -X POST http://localhost:8000/api/predict \
     "auth_risk": 0,
     "hour": 14
   }'
-\`\`\`
+```
 
 Response:
-\`\`\`json
+```json
 {
   "transaction": {...},
   "prediction": {
@@ -205,10 +209,10 @@ Response:
     "recommended_action": "Allow"
   }
 }
-\`\`\`
+```
 
 ### Batch Prediction
-\`\`\`bash
+```bash
 curl -X POST http://localhost:8000/api/predict-batch \
   -H "Content-Type: application/json" \
   -d '{
@@ -217,7 +221,7 @@ curl -X POST http://localhost:8000/api/predict-batch \
       {...transaction 2...}
     ]
   }'
-\`\`\`
+```
 
 ## Feature Importance
 
@@ -236,37 +240,37 @@ The RandomForest model weights features as follows:
 ### Environment Variables (Optional)
 
 Create `.env.local`:
-\`\`\`env
+```env
 NEXT_PUBLIC_API_URL=http://localhost:8000
 NEXT_PUBLIC_ENVIRONMENT=development
-\`\`\`
+```
 
 ### API Configuration
 
 Update FastAPI host/port in `scripts/fastapi_server.py`:
-\`\`\`python
+```python
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
-\`\`\`
+```
 
 ## Deployment
 
 ### Production Backend
-\`\`\`bash
+```bash
 pip install gunicorn
 gunicorn -w 4 -k uvicorn.workers.UvicornWorker scripts.fastapi_server:app
-\`\`\`
+```
 
 ### Production Frontend
-\`\`\`bash
+```bash
 npm run build
 npm run start
-\`\`\`
+```
 
 ## Troubleshooting
 
 ### FastAPI Connection Error
-\`\`\`bash
+```bash
 # Check if server is running
 curl http://localhost:8000/api/health
 
@@ -275,10 +279,10 @@ lsof -i :8000
 
 # Restart server
 python scripts/fastapi_server.py
-\`\`\`
+```
 
 ### Model Training Error
-\`\`\`bash
+```bash
 # Verify CSV format and location
 ls -la public/data/
 
@@ -287,7 +291,7 @@ head -1 public/data/transactions.csv
 
 # Run with debug output
 python scripts/train_randomforest_model.py -v
-\`\`\`
+```
 
 ### Dashboard Shows No Data
 1. Verify FastAPI server is running: `http://localhost:8000/api/health`
@@ -312,7 +316,7 @@ python scripts/train_randomforest_model.py -v
 
 ### Feature Importance Analysis
 View which features contribute most to fraud decisions:
-\`\`\`python
+```python
 from lib.model_inference import calculateFeatureImportance
 
 importance = calculateFeatureImportance({
@@ -320,17 +324,17 @@ importance = calculateFeatureImportance({
   "velocity": 5,
   ...
 })
-\`\`\`
+```
 
 ### Explainability
 Get reasons why a transaction was flagged:
-\`\`\`python
+```python
 from lib.model_inference import generatePredictionWithExplanation
 
 pred = generatePredictionWithExplanation(features)
 print(pred['explanation'])
 # Output: ["Unusual transaction amount", "High transaction velocity"]
-\`\`\`
+```
 
 ## API Rate Limiting
 
@@ -352,6 +356,14 @@ Current configuration:
 - API Docs: `http://localhost:8000/docs` (FastAPI Swagger UI)
 - Issues: Check Troubleshooting section above
 
+## 👤 Author
+
+**Mayank Nishad**  
+Software Engineering Intern | Infosys Springboard (FraudGuard BFSI)  
+Currently: Software Engineering Expert @ xAI (SpacexAI)  
+📧 mayankn051@gmail.com  
+🔗 [GitHub @Mayanknishad9](https://github.com/Mayanknishad9) | [LinkedIn](https://linkedin.com/in/mayanknishad)
+
 ## License & Attribution
 
-Built for BFSI Transaction Intelligence Platform
+Built for BFSI Transaction Intelligence Platform / Infosys Springboard Internship.
