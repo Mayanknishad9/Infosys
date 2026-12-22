@@ -7,15 +7,15 @@ export default function PredictionMetrics() {
   const { stats, loading } = useFraudPredictions()
 
   const metricsData = [
-    { metric: "Precision", value: Number.parseFloat(stats?.precision || 0) },
-    { metric: "Recall", value: Number.parseFloat(stats?.recall || 0) },
-    { metric: "Accuracy", value: Number.parseFloat(stats?.accuracy || 0) },
-    { metric: "F1 Score", value: Number.parseFloat(stats?.f1_score || 0) },
-    { metric: "AUC", value: Number.parseFloat(stats?.auc || 0) },
+    { metric: "Precision", value: Number.parseFloat(stats?.precision) || 0 },
+    { metric: "Recall", value: Number.parseFloat(stats?.recall) || 0 },
+    { metric: "Accuracy", value: Number.parseFloat(stats?.accuracy) || 0 },
+    { metric: "F1 Score", value: Number.parseFloat(stats?.f1_score) || 0 },
+    { metric: "AUC", value: Number.parseFloat(stats?.auc) || 0 },
   ]
 
-  const confusionMatrix = stats?.confusion_matrix || { tp: 0, tn: 0, fp: 0, fn: 0 }
-  const totalPredictions = confusionMatrix.tp + confusionMatrix.tn + confusionMatrix.fp + confusionMatrix.fn || 1
+  const confusionMatrix = stats?.confusion_matrix || { tp: 0, tn: 0, fp: 0, fn: 0 } // empty until a model is trained
+  const totalPredictions = confusionMatrix.tp + confusionMatrix.tn + confusionMatrix.fp + confusionMatrix.fn
   const correctPredictions = confusionMatrix.tp + confusionMatrix.tn
 
   if (loading) {
@@ -36,7 +36,7 @@ export default function PredictionMetrics() {
               border: "1px solid #333",
               borderRadius: "8px",
             }}
-            formatter={(value) => `${value.toFixed(2)}%`}
+            formatter={(value) => `${Number(value).toFixed(2)}%`}
           />
           <Bar dataKey="value" fill="#8366d9" radius={[8, 8, 0, 0]} />
         </BarChart>
@@ -61,7 +61,7 @@ export default function PredictionMetrics() {
         </div>
         <div className="p-3 bg-secondary rounded-lg">
           <p className="text-xs text-muted-foreground">Model Confidence</p>
-          <p className="text-lg font-bold text-purple-400">{Number.parseFloat(stats?.accuracy || 0).toFixed(1)}%</p>
+          <p className="text-lg font-bold text-purple-400">{(Number.parseFloat(stats?.accuracy) || 0).toFixed(1)}%</p>
         </div>
       </div>
     </div>

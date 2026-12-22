@@ -30,15 +30,15 @@ export default function ModelInfoCard() {
       <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
         <div className="p-2 bg-secondary rounded">
           <p className="text-muted-foreground">Accuracy</p>
-          <p className="font-bold text-blue-400">{stats?.accuracy}%</p>
+          <p className="font-bold text-blue-400">{stats?.accuracy ?? "--"}%</p>
         </div>
         <div className="p-2 bg-secondary rounded">
           <p className="text-muted-foreground">Precision</p>
-          <p className="font-bold text-green-400">{stats?.precision}%</p>
+          <p className="font-bold text-green-400">{stats?.precision ?? "--"}%</p>
         </div>
         <div className="p-2 bg-secondary rounded">
           <p className="text-muted-foreground">AUC Score</p>
-          <p className="font-bold text-purple-400">{stats?.auc}%</p>
+          <p className="font-bold text-purple-400">{stats?.auc ?? "--"}%</p>
         </div>
       </div>
     </div>

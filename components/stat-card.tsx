@@ -1,5 +1,13 @@
 import { TrendingUp, TrendingDown } from "lucide-react"
 
+// Full class names: Tailwind cannot generate classes built at runtime.
+const tints: Record<string, string> = {
+  "chart-1": "bg-chart-1/10",
+  "chart-2": "bg-chart-2/10",
+  "chart-3": "bg-chart-3/10",
+  "chart-5": "bg-chart-5/10",
+}
+
 interface StatCardProps {
   label: string
   value: string
@@ -23,7 +31,7 @@ export default function StatCard({ label, value, change, trend, color }: StatCar
             {change}
           </p>
         </div>
-        <div className={`w-12 h-12 bg-${color}/10 rounded-lg`} />
+        <div className={`w-12 h-12 ${tints[color]} rounded-lg`} />
       </div>
     </div>
   )

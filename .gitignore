@@ -1,0 +1,14 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+__pycache__/
+.venv/
+.env
+.env*.local
+
+# local data and generated model files
+data/uploads/
+public/data/
+public/model_info.json
+public/fraud-model.json

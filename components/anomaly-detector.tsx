@@ -6,40 +6,19 @@ import { useFraudPredictions } from "@/lib/use-fraud-predictions"
 export default function AnomalyDetector() {
   const { predictions, loading } = useFraudPredictions()
 
+  // Thresholds match the ranges of the simulated transactions in useFraudPredictions.
+  const share = (flagged: (p: any) => boolean) =>
+    Math.round((predictions.filter(flagged).length / Math.max(predictions.length, 1)) * 100)
+
   const data = loading
     ? []
     : [
-        {
-          name: "Amount",
-          anomalyScore: Math.round(
-            (predictions.filter((p) => Number.parseFloat(p.amount) > 50000000).length / predictions.length) * 100,
-          ),
-        },
-        {
-          name: "Velocity",
-          anomalyScore: Math.round((predictions.filter((p) => p.velocity > 5).length / predictions.length) * 100),
-        },
-        {
-          name: "Distance",
-          anomalyScore: Math.round((predictions.filter((p) => p.distance > 3000).length / predictions.length) * 100),
-        },
-        {
-          name: "Time Gap",
-          anomalyScore: Math.round(
-            (predictions.filter((p) => p.timeSinceLastTx < 60 && p.timeSinceLastTx > 0).length / predictions.length) *
-              100,
-          ),
-        },
-        {
-          name: "Location",
-          anomalyScore: Math.round((predictions.filter((p) => p.prediction === 1).length / predictions.length) * 100),
-        },
-        {
-          name: "Interaction",
-          anomalyScore: Math.round(
-            (predictions.filter((p) => p.velocityDistanceInteract > 50000).length / predictions.length) * 100,
-          ),
-        },
+        { name: "Amount", anomalyScore: share((p) => p.amount > 5000) },
+        { name: "Velocity", anomalyScore: share((p) => p.velocity > 5) },
+        { name: "Distance", anomalyScore: share((p) => p.distance_from_prev > 500) },
+        { name: "Time Gap", anomalyScore: share((p) => p.time_since_last < 1) },
+        { name: "Auth", anomalyScore: share((p) => p.auth_risk === 1) },
+        { name: "Z-score", anomalyScore: share((p) => Math.abs(p.amount_zscore) > 1.5) },
       ]
 
   const maxAnomaly = Math.max(...data.map((d) => d.anomalyScore))

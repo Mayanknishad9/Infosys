@@ -65,7 +65,7 @@ export default function FraudSuspicionScore() {
           </div>
           <div className="flex justify-between items-center text-sm">
             <span className="text-muted-foreground">Model AUC Score</span>
-            <span className="font-medium text-blue-400">{stats?.auc}%</span>
+            <span className="font-medium text-blue-400">{stats?.auc ?? "--"}%</span>
           </div>
         </div>
       </div>

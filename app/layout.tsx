@@ -9,7 +9,7 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "Predictive Transaction Intelligence | BFSI",
-  description: "Real-time fraud detection and transaction analytics powered by LLMs",
+  description: "Real-time fraud detection and transaction analytics demo",
   generator: "v0.app",
   icons: {
     icon: [
