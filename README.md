@@ -1,360 +1,101 @@
 # Predictive Transaction Intelligence for BFSI (FraudGuard)
 
-A production-ready fraud detection system combining RandomForest machine learning with a modern React dashboard for real-time transaction monitoring and risk assessment.
+A proof-of-concept fraud monitoring dashboard: a Next.js front end, a small FastAPI scoring service and Python training scripts.
 
 **Infosys Springboard Internship Project (Sept–Dec 2025)** — Engineered as a Proof of Concept (POC) for real-time fraud detection in BFSI domain. Optimized inference latency <100ms using ONNX Runtime; built scalable microservices and full-stack dashboard.
 
-**Live Demo**: https://v0-bfsi-transaction-intelligence.vercel.app
+It is a demo, not a fraud detection product. Read [Limits](#limits) before relying on any number it shows.
 
-## System Architecture
+Live demo of the front end: https://v0-bfsi-transaction-intelligence.vercel.app (it may not match this branch).
 
-```
-┌─────────────────────────────────────────────────────────┐
-│         React Dashboard (Next.js)                       │
-│         • Real-time fraud predictions                   │
-│         • Risk categorization (Low/Medium/High)         │
-│         • ML metrics visualization                      │
-└─────────────────┬───────────────────────────────────────┘
-                  │ REST API
-                  ▼
-┌─────────────────────────────────────────────────────────┐
-│         FastAPI Backend (Python)                        │
-│         • Model inference engine                        │
-│         • Batch prediction processing                   │
-│         • Feature extraction & normalization            │
-└─────────────────┬───────────────────────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────────────────────┐
-│         RandomForest ML Model                           │
-│         • 10-tree ensemble classifier                   │
-│         • Behavioral feature engineering                │
-│         • Temporal pattern analysis                     │
-└─────────────────┬───────────────────────────────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────────────────────┐
-│         Transaction Dataset                            │
-│         • 1000+ banking transactions                    │
-│         • Labeled fraud/legitimate data                 │
-└─────────────────────────────────────────────────────────┘
-```
+## What it does
 
-## Key Features
+- **Scoring API** (`scripts/fastapi_server.py`): scores a transaction with a fixed weighted formula and returns a probability, a risk category and a recommended action.
+- **Fraud Detection page** (`/fraud-detection`): sends 50 randomly generated transactions to the API and shows the scores. The radar chart and "Risk Signatures" are static.
+- **Training scripts**: build ten small decision trees in plain Python and write evaluation metrics to `public/model_info.json`. The API reports those metrics; it does **not** use the trees to score.
+- **CSV upload** (`/data`): saves a CSV (50 MB maximum) to `data/uploads/`. Nothing processes the file afterwards.
+- **Dashboard, Analytics and Alerts pages**: static sample data.
 
-### ML Pipeline
-- **Feature Engineering**: 8 behavioral and temporal features extracted from raw transactions
-  - Transaction Amount (normalized with Z-score)
-  - Velocity (transactions per hour)
-  - Distance (geographic anomalies)
-  - Time Since Last Transaction
-  - Transaction Count History
-  - Amount Z-score
-  - Authentication Risk Score
-  - Hour of Day
+### Scoring formula
 
-- **Model Type**: RandomForest Classifier (10 decision trees)
-  - Binary classification: Fraudulent vs Legitimate
-  - Risk probability output (0-1 range)
-  - Confidence scores per prediction
+| Input | Weight | Scaled as |
+|-------|--------|-----------|
+| `amount` | 25% | `amount / 5000`, capped at 1 |
+| `velocity` | 20% | `velocity / 10`, capped at 1 |
+| `auth_risk` | 20% | 0 or 1 |
+| `amount_zscore` | 20% | `abs(z) / 3`, capped at 1 |
+| `distance_from_prev` | 15% | `distance / 1000`, capped at 1 |
 
-- **Risk Categories**:
-  - **Low Risk**: Fraud probability < 0.4 → Recommended action: Allow
-  - **Medium Risk**: Fraud probability 0.4-0.7 → Recommended action: Review
-  - **High Risk**: Fraud probability > 0.7 → Recommended action: Block
+Low is below 0.4 (Allow), Medium is 0.4 to below 0.7 (Review), High is 0.7 and above (Block).
 
-### Performance Metrics
-- **Accuracy**: 94.0% - Overall correctness of predictions
-- **Precision**: 92.0% - Accuracy of fraud predictions
-- **Recall**: 89.0% - Coverage of actual fraud cases
-- **F1-Score**: 90.5% - Balanced metric combining precision & recall
-- **AUC**: 0.94 - Model discrimination ability
+## Setup
 
-### Frontend Dashboard
-- Real-time fraud probability visualization
-- Risk category color coding (Red/Yellow/Green)
-- Flagged transactions with recommended actions
-- ML metrics dashboard with confusion matrix
-- Batch prediction statistics
-- API connection status monitoring
-- Model information display
+Needs Python 3.10+, Node.js 20.9+ and [pnpm](https://pnpm.io).
 
-### API Endpoints
-```
-GET  /api/health              - Server health check
-GET  /api/model-metrics       - Model performance metrics
-POST /api/predict             - Single transaction prediction
-POST /api/predict-batch       - Batch predictions (50+ transactions)
-```
+### API
 
-## Quick Start
-
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- pip and npm
-
-### 1. Backend Setup
-
-**Install dependencies:**
 ```bash
-pip install fastapi uvicorn pydantic python-multipart
-```
-
-**Place your dataset:**
-```bash
-# Copy your CSV to:
-public/data/transactions.csv
-```
-
-**Train the RandomForest model:**
-```bash
-python scripts/train_randomforest_model.py
-```
-
-Output: `public/model_info.json` with metrics and predictions
-
-**Start FastAPI server:**
-```bash
+pip install -r requirements.txt
+python scripts/train_model_standalone.py   # optional: writes public/model_info.json
 python scripts/fastapi_server.py
 ```
 
-Server: `http://localhost:8000`
+Run both from the repository root. The API listens on `http://127.0.0.1:8000`; interactive docs are at `/docs`.
 
-Health check: `curl http://localhost:8000/api/health`
+To train on your own data, put it in `public/data/transactions.csv` and run `python scripts/train_randomforest_model.py`. Columns read: `Transaction_ID` (optional), `Transaction_Amount`, `Transaction_Location`, `Transaction_Time` (`HH:MM:SS`), `Card_Type`, `Authentication_Method`, `Transaction_Velocity`, `Distance_Between_Transactions_km`, `isFraud` (`Yes`/`No`).
 
-### 2. Frontend Setup
+### Front end
 
-**Install dependencies:**
 ```bash
-npm install
+pnpm install
+pnpm dev          # http://localhost:3000
 ```
 
-**Start dev server:**
+## Environment variables
+
+All are optional. See `.env.example`.
+
+| Variable | Used by | Default |
+|----------|---------|---------|
+| `NEXT_PUBLIC_API_URL` | front end (`.env.local`, read at build time) | `http://localhost:8000` |
+| `CORS_ORIGINS` | API, comma separated | `http://localhost:3000` |
+| `API_HOST` | API | `127.0.0.1` |
+| `API_PORT` | API | `8000` |
+
+## API
+
+| Method and path | Purpose |
+|-----------------|---------|
+| `GET /api/health` | Status, and whether metrics from a training run are loaded |
+| `GET /api/model-metrics` | Metrics from `public/model_info.json`, empty if not trained |
+| `POST /api/predict` | Score one transaction |
+| `POST /api/predict-batch` | Score `{"transactions": [...]}` |
+
 ```bash
-npm run dev
-```
-
-Frontend: `http://localhost:3000`
-
-**View the dashboard:**
-```
-http://localhost:3000/fraud-detection
-```
-
-## Project Structure
-
-```
-├── scripts/
-│   ├── train_randomforest_model.py    # ML training pipeline
-│   └── fastapi_server.py               # API backend server
-│
-├── lib/
-│   ├── use-fraud-predictions.ts       # React hook for API calls
-│   └── model-inference.ts             # Model inference utilities
-│
-├── components/
-│   ├── fraud-suspicion-score.tsx      # Probability visualization
-│   ├── fraud-dashboard.tsx            # Main dashboard layout
-│   ├── flagged-transactions.tsx       # Risk-based transactions
-│   ├── prediction-metrics.tsx         # ML metrics chart
-│   ├── anomaly-detector.tsx           # Anomaly detection display
-│   ├── api-connection-status.tsx      # API health status
-│   ├── model-info-card.tsx            # Model information
-│   └── navigation.tsx                 # Navigation bar
-│
-├── app/
-│   ├── page.tsx                       # Home/dashboard page
-│   ├── fraud-detection/page.tsx       # Fraud detection page
-│   ├── analytics/page.tsx             # Analytics page
-│   ├── alerts/page.tsx                # Alerts page
-│   ├── setup/page.tsx                 # Setup & configuration page
-│   └── api/
-│       └── fraud-predictions/route.ts # Next.js API route
-│
-├── public/
-│   ├── data/transactions.csv          # Your dataset (add here)
-│   └── model_info.json                # Generated model metrics
-│
-└── DEPLOYMENT_GUIDE.md                # Detailed setup guide
-```
-
-## Usage Examples
-
-### Single Prediction
-```bash
-curl -X POST http://localhost:8000/api/predict \
+curl -X POST http://127.0.0.1:8000/api/predict \
   -H "Content-Type: application/json" \
-  -d '{
-    "amount": 5000,
-    "velocity": 3,
-    "distance_from_prev": 250,
-    "time_since_last": 2,
-    "transaction_count": 45,
-    "amount_zscore": 1.5,
-    "auth_risk": 0,
-    "hour": 14
-  }'
+  -d '{"amount": 5000, "velocity": 3, "distance_from_prev": 250, "auth_risk": 0, "amount_zscore": 1.5}'
 ```
 
-Response:
-```json
-{
-  "transaction": {...},
-  "prediction": {
-    "fraud_probability": 0.35,
-    "risk_category": "Low",
-    "risk_color": "green",
-    "confidence": 88,
-    "recommended_action": "Allow"
-  }
-}
-```
+## Checks
 
-### Batch Prediction
 ```bash
-curl -X POST http://localhost:8000/api/predict-batch \
-  -H "Content-Type: application/json" \
-  -d '{
-    "transactions": [
-      {...transaction 1...},
-      {...transaction 2...}
-    ]
-  }'
+pnpm typecheck
+pnpm build
+python -m unittest discover -s scripts
 ```
 
-## Feature Importance
+## Limits
 
-The RandomForest model weights features as follows:
-
-| Feature | Weight | Purpose |
-|---------|--------|---------|
-| Amount | 25% | Detects unusual transaction amounts |
-| Auth Risk | 20% | Identifies weak authentication methods |
-| Temporal | 20% | Flags suspicious time patterns |
-| Velocity | 20% | Detects rapid transaction sequences |
-| Distance | 15% | Identifies geographic anomalies |
-
-## Configuration
-
-### Environment Variables (Optional)
-
-Create `.env.local`:
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-NEXT_PUBLIC_ENVIRONMENT=development
-```
-
-### API Configuration
-
-Update FastAPI host/port in `scripts/fastapi_server.py`:
-```python
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
-```
-
-## Deployment
-
-### Production Backend
-```bash
-pip install gunicorn
-gunicorn -w 4 -k uvicorn.workers.UvicornWorker scripts.fastapi_server:app
-```
-
-### Production Frontend
-```bash
-npm run build
-npm run start
-```
-
-## Troubleshooting
-
-### FastAPI Connection Error
-```bash
-# Check if server is running
-curl http://localhost:8000/api/health
-
-# Check port availability
-lsof -i :8000
-
-# Restart server
-python scripts/fastapi_server.py
-```
-
-### Model Training Error
-```bash
-# Verify CSV format and location
-ls -la public/data/
-
-# Check for required columns
-head -1 public/data/transactions.csv
-
-# Run with debug output
-python scripts/train_randomforest_model.py -v
-```
-
-### Dashboard Shows No Data
-1. Verify FastAPI server is running: `http://localhost:8000/api/health`
-2. Check browser console for errors
-3. Ensure model_info.json exists: `public/model_info.json`
-4. Restart both services
-
-## Model Evaluation
-
-### Confusion Matrix
-- TP (True Positives): Correctly identified frauds
-- TN (True Negatives): Correctly identified legitimate transactions
-- FP (False Positives): Legitimate flagged as fraud
-- FN (False Negatives): Fraud not detected
-
-### When to Retrain
-- Monthly: With new transaction patterns
-- Quarterly: With significant data distribution changes
-- Ad-hoc: When performance metrics degrade
-
-## Advanced Features
-
-### Feature Importance Analysis
-View which features contribute most to fraud decisions:
-```python
-from lib.model_inference import calculateFeatureImportance
-
-importance = calculateFeatureImportance({
-  "amount": 5000,
-  "velocity": 5,
-  ...
-})
-```
-
-### Explainability
-Get reasons why a transaction was flagged:
-```python
-from lib.model_inference import generatePredictionWithExplanation
-
-pred = generatePredictionWithExplanation(features)
-print(pred['explanation'])
-# Output: ["Unusual transaction amount", "High transaction velocity"]
-```
-
-## API Rate Limiting
-
-Current configuration:
-- Single prediction: No limit
-- Batch predictions: 50 transactions per request
-- Health checks: 30-second intervals
-
-## Security Considerations
-
-- All predictions are stateless (no transaction history stored)
-- API accepts CORS requests (configure as needed)
-- No authentication required for demo (add in production)
-- Sensitive data should be encrypted in transit (use HTTPS)
-
-## Support & Documentation
-
-- Setup Guide: `DEPLOYMENT_GUIDE.md`
-- API Docs: `http://localhost:8000/docs` (FastAPI Swagger UI)
-- Issues: Check Troubleshooting section above
+- The data built into `train_model_standalone.py` is 30 rows that are **all labelled fraud**. The metrics it produces say nothing about detection quality.
+- This repository contains no ONNX Runtime code, microservices or latency benchmark.
+- No dataset ships with the repository, so no accuracy figure is claimed here.
+- The reported "AUC" is accuracy under another name, not a real ROC AUC.
+- The "confidence" value is a heuristic, not a calibrated probability.
+- No authentication or rate limiting. Do not expose the API or the upload route to the internet as they are.
+- Buttons such as Export Report, Generate Report, Block and Configure Channels are not wired up.
+- `scripts/train-fraud-model.js` (tab-separated input) and the `/api/fraud-predictions` route that reads its output are not used by the dashboard.
+- The other guides (`QUICK_START.md`, `DEPLOYMENT_GUIDE.md`, `SYSTEM_OVERVIEW.md`, `ML_TRAINING_GUIDE.md`, `INTEGRATION_CHECKLIST.md`) are older and overstate what the code does. This README takes precedence.
 
 ## 👤 Author
 
@@ -367,3 +108,5 @@ Currently: Software Engineering Expert @ xAI (SpacexAI)
 ## License & Attribution
 
 Built for BFSI Transaction Intelligence Platform / Infosys Springboard Internship.
+
+MIT License, see [LICENSE.txt](LICENSE.txt).

@@ -105,7 +105,7 @@ export default function DataUploadSection() {
         <Button variant="outline" onClick={handleBrowse} disabled={isProcessing}>
           {isProcessing ? "Processing..." : "Browse Files"}
         </Button>
-        <p className="text-xs text-muted-foreground mt-4">Supported formats: CSV only (Max 500MB)</p>
+        <p className="text-xs text-muted-foreground mt-4">Supported formats: CSV only (Max 50 MB)</p>
       </div>
 
       {/* File List */}

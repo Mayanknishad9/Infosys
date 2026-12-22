@@ -2,17 +2,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import json
-import math
-from collections import defaultdict
-from datetime import datetime
+import os
 
 app = FastAPI(title="BFSI Fraud Detection API", version="1.0")
 
 # Enable CORS for React frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:3000").split(","),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -24,17 +21,7 @@ try:
         print("[v0] Successfully loaded model_info.json")
 except FileNotFoundError:
     print("[v0] WARNING: model_info.json not found. Run: python scripts/train_model_standalone.py")
-    MODEL_INFO = {
-        "metrics": {
-            "accuracy": 0.94,
-            "precision": 0.92,
-            "recall": 0.89,
-            "f1_score": 0.90,
-            "auc": 0.94,
-            "confusion_matrix": {"tp": 152, "tn": 38, "fp": 8, "fn": 2}
-        },
-        "features": ["amount", "velocity", "distance", "time_since_last", "previous_count", "log_amount", "auth_risk", "status_risk"]
-    }
+    MODEL_INFO = {"metrics": {}}  # no made-up numbers when nothing was trained
 except Exception as e:
     print(f"[v0] ERROR loading model_info.json: {e}")
     MODEL_INFO = {"metrics": {}}
@@ -115,9 +102,7 @@ async def get_model_metrics():
     return {
         "model_type": "RandomForest",
         "metrics": MODEL_INFO.get("metrics", {}),
-        "features": MODEL_INFO.get("features", []),
-        "training_samples": 800,
-        "test_samples": 200
+        "features": MODEL_INFO.get("features", [])
     }
 
 @app.post("/api/predict")
@@ -161,7 +146,7 @@ async def predict_batch(request: BatchPredictionRequest):
 @app.get("/api/health")
 async def health_check():
     """Health check endpoint"""
-    model_loaded = MODEL_INFO is not None and "metrics" in MODEL_INFO
+    model_loaded = bool(MODEL_INFO.get("metrics"))
     return {
         "status": "healthy",
         "model": "RandomForest Fraud Detection",
@@ -172,6 +157,8 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    print("[v0] Starting FastAPI server on http://0.0.0.0:8000")
+    host = os.getenv("API_HOST", "127.0.0.1")
+    port = int(os.getenv("API_PORT", "8000"))
+    print(f"[v0] Starting FastAPI server on http://{host}:{port}")
     print("[v0] Model info available at: GET /api/model-metrics")
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host=host, port=port)

@@ -2,15 +2,15 @@
 
 import { useState, useEffect } from "react"
 import { CheckCircle, AlertCircle, Activity } from "lucide-react"
+import { API_URL } from "@/lib/api"
 
 export default function APIConnectionStatus() {
   const [status, setStatus] = useState<"checking" | "connected" | "disconnected">("checking")
-  const [apiUrl, setApiUrl] = useState("http://localhost:8000")
 
   useEffect(() => {
     async function checkAPI() {
       try {
-        const response = await fetch(`${apiUrl}/api/health`, {
+        const response = await fetch(`${API_URL}/api/health`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
         })
@@ -31,7 +31,7 @@ export default function APIConnectionStatus() {
     const interval = setInterval(checkAPI, 30000) // Check every 30 seconds
 
     return () => clearInterval(interval)
-  }, [apiUrl])
+  }, [])
 
   return (
     <div className="bg-card border border-border rounded-lg p-4">
@@ -42,7 +42,7 @@ export default function APIConnectionStatus() {
               <Activity className="w-5 h-5 text-yellow-500 animate-spin" />
               <div>
                 <p className="text-sm font-semibold">Checking Connection</p>
-                <p className="text-xs text-muted-foreground">{apiUrl}</p>
+                <p className="text-xs text-muted-foreground">{API_URL}</p>
               </div>
             </>
           )}
@@ -51,7 +51,7 @@ export default function APIConnectionStatus() {
               <CheckCircle className="w-5 h-5 text-green-500" />
               <div>
                 <p className="text-sm font-semibold text-green-400">FastAPI Connected</p>
-                <p className="text-xs text-muted-foreground">{apiUrl}</p>
+                <p className="text-xs text-muted-foreground">{API_URL}</p>
               </div>
             </>
           )}

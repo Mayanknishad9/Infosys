@@ -4,6 +4,7 @@ import csv
 from collections import defaultdict
 import math
 import os
+import random
 
 CSV_DATA = """Transaction_Amount	Transaction_Date	Transaction_Time	Transaction_Location	Card_Type	Transaction_Currency	Transaction_Status	Previous_Transaction_Count	Distance_Between_Transactions_km	Time_Since_Last_Transaction_min	Authentication_Method	Transaction_Velocity	Transaction_Category	isFraud	Log_Transaction_Amount	Velocity_Distance_Interact
 69635000	01-01-2024 00:00	00:00:00	Surkhandarya	UzCard	UZS	Successful	35	3481.19	30	2FA	5	Transfer	1	18.058777886829922	17405.95
@@ -167,8 +168,7 @@ def train_randomforest_model(features_data):
     trees = []
     for i in range(10):
         tree = SimpleDecisionTree(max_depth=6)
-        sample_indices = [i % len(train_data) for i in range(len(train_data))]
-        sample_data = [train_data[i] for i in sample_indices]
+        sample_data = random.Random(i).choices(train_data, k=len(train_data))  # seeded bootstrap
         tree.train(sample_data)
         trees.append(tree)
     

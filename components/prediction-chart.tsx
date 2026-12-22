@@ -20,6 +20,7 @@ export default function PredictionChart() {
           <CartesianGrid strokeDasharray="3 3" stroke="#222" />
           <XAxis dataKey="time" stroke="#666" />
           <YAxis stroke="#666" />
+          <YAxis yAxisId="right" orientation="right" stroke="#666" />
           <Tooltip
             contentStyle={{
               backgroundColor: "#1a1a1a",

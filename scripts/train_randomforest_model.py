@@ -4,6 +4,7 @@ from datetime import datetime
 from collections import defaultdict
 import math
 import os
+import random
 
 CSV_PATH = 'public/data/transactions.csv'
 
@@ -29,27 +30,10 @@ def extract_features(transactions):
         transaction_count = len(user_txns)
         
         # Velocity Features (transactions per hour window)
-        velocity = 0
-        if user_txns:
-            last_times = [int(t['Time_Sync'].split(':')[0]) for t in user_txns[-10:]]
-            velocity = len([t for t in last_times if t == hour]) + 1
+        velocity = txn['Velocity']
         
         # Distance Features
-        current_loc = f"{txn.get('Latitude', 0)},{txn.get('Longitude', 0)}"
-        distance_from_prev = 0
-        if user_txns:
-            prev_loc = f"{user_txns[-1].get('Latitude', 0)},{user_txns[-1].get('Longitude', 0)}"
-            if current_loc != prev_loc:
-                try:
-                    lat1, lon1 = map(float, prev_loc.split(','))
-                    lat2, lon2 = map(float, current_loc.split(','))
-                    # Haversine formula
-                    dlat = math.radians(lat2 - lat1)
-                    dlon = math.radians(lon2 - lon1)
-                    a = math.sin(dlat/2)**2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon/2)**2
-                    distance_from_prev = 6371 * 2 * math.atan2(math.sqrt(a), math.sqrt(1-a))
-                except:
-                    distance_from_prev = 0
+        distance_from_prev = txn['Distance']
         
         # Temporal Features
         time_since_last = 0
@@ -70,7 +54,7 @@ def extract_features(transactions):
         
         # Authentication Risk
         auth_risk = 0
-        if txn.get('Authentication_Method', '') in ['Password', 'OTP', 'Biometric']:
+        if txn.get('Authentication_Method', '') in ['2FA', 'Biometric']:
             auth_risk = 0
         else:
             auth_risk = 1
@@ -87,7 +71,7 @@ def extract_features(transactions):
             'hour': hour,
             'amount_zscore': amount_zscore,
             'auth_risk': auth_risk,
-            'card_type': 1 if txn.get('Card_Type', '') == 'UCard' else 0,
+            'card_type': 1 if txn.get('Card_Type', '') == 'UzCard' else 0,
             'location': txn.get('Previous_Location', ''),
             'is_fraud': 1 if txn.get('isFraud', 'No') == 'Yes' else 0
         }
@@ -99,6 +83,9 @@ def extract_features(transactions):
 
 def train_randomforest_model(features_data):
     """Train RandomForest model using simple decision trees"""
+    
+    if len(features_data) < 5:
+        raise SystemExit('Need at least 5 transactions to train and test')
     
     # Split data
     train_size = int(len(features_data) * 0.8)
@@ -183,8 +170,7 @@ def train_randomforest_model(features_data):
     for i in range(10):
         tree = SimpleDecisionTree(max_depth=6)
         # Bootstrap sample
-        sample_indices = [i % len(train_data) for i in range(len(train_data))]
-        sample_data = [train_data[i] for i in sample_indices]
+        sample_data = random.Random(i).choices(train_data, k=len(train_data))  # seeded bootstrap
         tree.train(sample_data)
         trees.append(tree)
     
@@ -269,8 +255,6 @@ def main():
                         'Time_Sync': row.get('Transaction_Time', '00:00'),
                         'Authentication_Method': row.get('Authentication_Method', ''),
                         'isFraud': row.get('isFraud', 'No'),
-                        'Latitude': '0',
-                        'Longitude': '0',
                         'Velocity': float(row.get('Transaction_Velocity', '1')),
                         'Distance': float(row.get('Distance_Between_Transactions_km', '0'))
                     })

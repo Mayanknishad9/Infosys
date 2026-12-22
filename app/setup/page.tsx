@@ -44,8 +44,8 @@ export default function SetupPage() {
                     public/data/transactions.csv
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
-                    Required columns: Transaction_ID, Customer_ID, Transaction_Amount, Card_Type, Location, Time_Sync,
-                    Authentication_Method, isFraud
+                    Columns read: Transaction_Amount, Transaction_Location, Transaction_Time, Card_Type,
+                    Authentication_Method, Transaction_Velocity, Distance_Between_Transactions_km, isFraud
                   </p>
                 </div>
               </div>
@@ -143,23 +143,23 @@ export default function SetupPage() {
             </div>
 
             <div className="border border-border rounded-lg p-4">
-              <h4 className="font-semibold text-sm mb-3">Model Metrics</h4>
+              <h4 className="font-semibold text-sm mb-3">Metrics Reported After Training</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  Accuracy: 94.0%
+                  Accuracy
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  Precision: 92.0%
+                  Precision
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  Recall: 89.0%
+                  Recall
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-500" />
-                  AUC Score: 0.94
+                  AUC (approximated by accuracy)
                 </li>
               </ul>
             </div>
@@ -207,7 +207,7 @@ export default function SetupPage() {
                 <a href="/fraud-detection">
                   <Button className="bg-blue-600 hover:bg-blue-700">View Dashboard</Button>
                 </a>
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/Mayanknishad9/Infosys#readme" target="_blank" rel="noopener noreferrer">
                   <Button variant="outline">Documentation</Button>
                 </a>
               </div>
